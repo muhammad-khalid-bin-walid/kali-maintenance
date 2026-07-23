@@ -657,10 +657,16 @@ phase_18_rollback_snapshot() {
 }
 
 phase_18_list_snapshots() {
-    local snapshots=("${ROLLBACK_DIR}"/*.apt-clone.tar.gz 2>/dev/null)
-    if [[ -f "${snapshots[0]}" ]]; then
+    local -a snapshots=()
+    for pattern in "${ROLLBACK_DIR}"/*.apt-clone.tar.gz; do
+        if [[ -f "$pattern" ]]; then
+            snapshots+=("$pattern")
+        fi
+    done
+
+    if [[ ${#snapshots[@]} -gt 0 ]]; then
         echo "Available rollback snapshots (most recent first):"
-        ls -t "${snapshots[@]}" | while read -r snap; do
+        for snap in "${snapshots[@]}"; do
             echo "  $(basename "$snap")  ($(du -h "$snap" | cut -f1))"
         done
     else
