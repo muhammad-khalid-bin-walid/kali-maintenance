@@ -118,3 +118,5 @@ MIT — see [LICENSE](LICENSE).
 ## Security
 
 Found a vulnerability? See [SECURITY.md](SECURITY.md) for our disclosure policy.
+
+Thanks for using this tool! If you find it useful, please consider starring the repository and contributing back with improvements or bug fixes.
