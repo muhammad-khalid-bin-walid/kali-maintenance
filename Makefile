@@ -13,7 +13,7 @@ YELLOW := \033[33m
 CYAN   := \033[36m
 RESET  := \033[0m
 
-.PHONY: all build install deploy verify test lint clean dist help ci release fmt check sbom precommit
+.PHONY: all build install deploy verify test lint clean dist help ci release fmt check sbom precommit fix
 
 all: lint test build
 
@@ -107,6 +107,18 @@ fmt:
 	shfmt -w -i 4 -ci -bn src/kali-maintenance.sh 2>/dev/null || \
 	    printf "${YELLOW}⚠ shfmt not installed — install with: go install mvdan.cc/sh/v3/cmd/shfmt@latest${RESET}\n"
 
+# ── Fix common syntax issues ──────────────────────────────────────────
+fix:
+	@printf "${CYAN}→ Fixing common syntax issues...${RESET}\n"
+	@printf "${YELLOW}⚠ This target applies known fixes to the script${RESET}\n"
+	@printf "${CYAN}→ Fixing array declarations...${RESET}\n"
+	sed -i 's/local snapshots()/local -a snapshots=()/g' src/kali-maintenance.sh
+	@printf "${CYAN}→ Fixing array comparisons...${RESET}\n"
+	sed -i 's/if \[\[ -n "\$snapshots" \]\]/if [[ ${#snapshots[@]} -gt 0 ]]/g' src/kali-maintenance.sh
+	@printf "${CYAN}→ Fixing pipeline loops...${RESET}\n"
+	sed -i 's/ls -t "\${snapshots\[@\]}" | while read -r snap; do/for snap in "${snapshots[@]}"; do/g' src/kali-maintenance.sh
+	@printf "${GREEN}✓ Common syntax issues fixed${RESET}\n"
+
 # ── Pre-commit hooks setup ─────────────────────────────────────────────
 precommit:
 	@printf "${CYAN}→ Installing pre-commit hooks...${RESET}\n"
@@ -142,6 +154,7 @@ check:
 help:
 	@printf "${CYAN}Kali Maintenance — Build System${RESET}\n"
 	@printf "${CYAN}──────────────────────────────${RESET}\n"
+	@printf "  make fix        — Fix common syntax issues\n"
 	@printf "  make lint        — Run ShellCheck on all scripts\n"
 	@printf "  make fmt         — Auto-format with shfmt\n"
 	@printf "  make test        — Run Bats test suite\n"

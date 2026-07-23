@@ -30,7 +30,7 @@
 
 ```bash
 # Install the .deb
-sudo dpkg -i kali-maintenance_1.0.0_all.deb
+sudo dpkg -i kali-maintenance_1.0.1_all.deb
 
 # Or install directly
 sudo make install
