@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check for secrets
-        uses: zricethezav/gitleaks-action@v2
+        uses: zricethezav/gitleaks-action@v3
       - name: Check dependencies
         run: |
           echo "Checking GPG keys in apt sources..."
