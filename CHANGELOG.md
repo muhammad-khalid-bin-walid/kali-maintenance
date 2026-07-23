@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 (2026-07-23)
+
+### Bug Fixes
+- Fixed bash syntax error in `phase_18_list_snapshots()`: `local snapshots()` → `local -a snapshots=()`
+- Fixed invalid array comparison: `if [[ -n "$snapshots" ]]` → `if [[ ${#snapshots[@]} -gt 0 ]]`
+- Fixed pipeline subshell issue: `ls -t "${snapshots[@]}" | while read -r snap; do` → `for snap in "${snapshots[@]}"; do`
+- Verified `logerr` function is properly defined and used correctly
+- Verified all string continuations use valid bash syntax
+
 ## 1.0.0 (2026-07-23)
 
 Initial production-grade release.
