@@ -1,0 +1,13 @@
+src/kali-maintenance.sh opt/kali-maintenance/src/
+etc/kali-maintenance/config etc/kali-maintenance/
+systemd/kali-maintenance.service lib/systemd/system/
+systemd/kali-maintenance.timer lib/systemd/system/
+docs/help.txt opt/kali-maintenance/docs/
+debian/kali-maintenance.logrotate etc/logrotate.d/kali-maintenance
+contrib/man/kali-maintenance.1 usr/share/man/man1/kali-maintenance.1
+contrib/completion/bash/kali-maintenance etc/bash_completion.d/kali-maintenance
+contrib/completion/zsh/_kali-maintenance usr/share/zsh/site-functions/_kali-maintenance
+hooks/pre-maintenance.d/*.sh opt/kali-maintenance/hooks/pre-maintenance.d/
+hooks/post-maintenance.d/*.sh opt/kali-maintenance/hooks/post-maintenance.d/
+contrib/desktop/kali-maintenance.desktop usr/share/applications/kali-maintenance.desktop
+apparmor/kali-maintenance etc/apparmor.d/opt.kali-maintenance.src.kali-maintenance.sh

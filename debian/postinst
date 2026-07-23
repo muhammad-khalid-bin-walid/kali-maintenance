@@ -1,0 +1,20 @@
+#!/bin/bash
+set -e
+
+case "$1" in
+    configure)
+        # Enable and start the timer on install (Phase 13)
+        systemctl daemon-reload
+        systemctl enable kali-maintenance.timer
+        systemctl start kali-maintenance.timer
+        echo "kali-maintenance: timer enabled and started (every 3 days)"
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

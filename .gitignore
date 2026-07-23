@@ -1,0 +1,25 @@
+# Build artifacts
+*.deb
+*.tar.gz
+*.changes
+*.buildinfo
+*.build
+kali-maintenance_*
+
+# Test artifacts
+tests/fixtures/tmp/
+tests/results/
+
+# Editor
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+/var/log/kali-maintenance/

@@ -1,0 +1,21 @@
+#compdef kali-maintenance
+# Zsh completion for kali-maintenance
+# Source:  source /opt/kali-maintenance/contrib/completion/zsh/_kali-maintenance
+# Or:      copy to /usr/share/zsh/site-functions/
+
+_kali-maintenance() {
+    local context state state_descr line
+    typeset -A opt_args
+
+    _arguments -C \
+        '--help[Show help message]' \
+        '--check[Run pre-diagnostics only]' \
+        '--run[Execute full maintenance pipeline]' \
+        '--status[Show last maintenance run]' \
+        '--rollback[List or restore snapshots]:snapshot file:_files -W /var/log/kali-maintenance/rollback -g "*.apt-clone.tar.gz"' \
+        '--dry-run[Preview changes without applying]' \
+        '--report[Generate maintenance report]:format:(html text json)' \
+        '--version[Show version]'
+}
+
+_kali-maintenance "$@"

@@ -1,0 +1,9 @@
+# ShellCheck configuration for kali-maintenance
+disable=SC2154   # var is referenced but not assigned (handled via config sourcing)
+disable=SC1090   # Can't follow non-constant source (config paths)
+disable=SC1091   # Not following sourced file
+enable=all
+
+# Project-specific excludes
+# SC2154: Many config variables come from /etc/kali-maintenance/config
+# SC1090/SC1091: Config paths constructed at runtime

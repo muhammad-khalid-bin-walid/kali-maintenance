@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'  # weekly Monday 6am
+
+jobs:
+  lint:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ShellCheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          severity: style
+          scandir: './src'
+          additional_files: |
+            debian/postinst
+            debian/prerm
+            debian/postrm
+
+  test:
+    name: Bats Tests
+    runs-on: ubuntu-latest
+    needs: lint
+    strategy:
+      matrix:
+        bash-version: ['4.4', '5.0', '5.2']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Bats
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bats bats-assert bats-file
+      - name: Run Tests
+        run: bats tests/
+
+  build:
+    name: Build Package
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debhelper lintian
+      - name: Build .deb
+        run: make build
+      - name: Verify with lintian
+        run: make verify
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kali-maintenance-deb
+          path: '*.deb'
+
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for secrets
+        uses: zricethezav/gitleaks-action@v2
+      - name: Check dependencies
+        run: |
+          echo "Checking GPG keys in apt sources..."
+          grep -r "apt-key\|signed-by" /etc/apt/ 2>/dev/null || true

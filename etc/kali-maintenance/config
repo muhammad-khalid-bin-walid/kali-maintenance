@@ -1,0 +1,38 @@
+# Kali Maintenance Configuration
+# Path: /etc/kali-maintenance/config
+
+# Logging
+LOG_DIR="/var/log/kali-maintenance"
+LOG_FILE="${LOG_DIR}/maintenance.log"
+ERROR_LOG="${LOG_DIR}/errors.log"
+
+# Remote update URL (Phase 1, 21)
+REMOTE_SCRIPT_URL="https://raw.githubusercontent.com/yourorg/kali-maintenance/main/src/kali-maintenance.sh"
+REMOTE_CHECKSUMS_URL="https://raw.githubusercontent.com/yourorg/kali-maintenance/main/SHA256SUMS"
+
+# Kernel tuning (Phase 2)
+VM_SWAPPINESS=10
+VM_VFS_CACHE_PRESSURE=50
+VM_DIRTY_RATIO=60
+VM_DIRTY_BACKGROUND_RATIO=5
+
+# Memory threshold in MB (Phase 23)
+MEM_AVAILABLE_THRESHOLD_MB=500
+
+# Aggressive cleanup (Phase 22)
+CLEAN_APT_ARCHIVES=true
+CLEAN_TMP=true
+CLEAN_JOURNAL=true
+CLEAN_DOCKER=true
+JOURNAL_VACUUM_TIME="3d"
+
+# Notifications (Phase 14)
+ENABLE_DESKTOP_NOTIFY=true
+NOTIFY_TIMEOUT_MS=10000
+
+# Rollback (Phase 18)
+ROLLBACK_ENABLED=true
+ROLLBACK_DIR="${LOG_DIR}/rollback"
+
+# Error tracking (Phase 15)
+ERROR_RETENTION_DAYS=30

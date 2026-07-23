@@ -1,0 +1,166 @@
+.\" Man page for kali-maintenance
+.\" Version 1.0.0
+.\"
+.TH KALI-MAINTENANCE 1 "2026-07-23" "1.0.0" "Maintenance Scripts"
+.SH NAME
+kali-maintenance \- Automated Kali Linux 30-phase maintenance pipeline
+.SH SYNOPSIS
+.B kali-maintenance
+[\fB\-\-help\fR|\fB\-\-check\fR|\fB\-\-run\fR|\fB\-\-status\fR|\fB\-\-rollback\fR[=\fIfile\fR]|\fB\-\-dry\-run\fR|\fB\-\-report\fR[=\fIformat\fR]]
+.SH DESCRIPTION
+\fBkali-maintenance\fR executes a comprehensive 30-phase maintenance pipeline
+on Kali Linux systems. It is designed for unattended operation via a systemd
+timer that fires every three days.
+.P
+All operations are logged to /var/log/kali-maintenance/ and errors are
+captured and reported via desktop notification.
+.SH OPTIONS
+.TP
+\fB\-\-help\fR
+Display help and exit.
+.TP
+\fB\-\-check\fR
+Run pre-diagnostics only (disk, network, permissions) without making changes.
+.TP
+\fB\-\-run\fR
+Execute the full maintenance pipeline. This is the default mode.
+.TP
+\fB\-\-status\fR
+Show a summary of the last maintenance run.
+.TP
+\fB\-\-rollback\fR
+List available APT-clone rollback snapshots.
+.TP
+\fB\-\-rollback\fR=\fIfile\fR
+Restore system state from the specified snapshot file.
+.TP
+\fB\-\-dry\-run\fR
+Preview all changes without applying them. Logs what would be done.
+.TP
+\fB\-\-report\fR[=\fIformat\fR]
+Generate a maintenance report. Format can be \fBhtml\fR (default),
+\fBtext\fR, or \fBjson\fR.
+.TP
+\fB\-\-version\fR
+Print the version number and exit.
+.SH FILES
+.TP
+\fI/opt/kali-maintenance/src/kali-maintenance.sh\fR
+The main executable script.
+.TP
+\fI/etc/kali-maintenance/config\fR
+Configuration file with tunable parameters.
+.TP
+\fI/var/log/kali-maintenance/maintenance.log\fR
+Full log from the last maintenance run.
+.TP
+\fI/var/log/kali-maintenance/errors.log\fR
+Error-level log entries only.
+.TP
+\fI/var/log/kali-maintenance/rollback/\fR
+Directory containing APT-clone snapshots.
+.TP
+\fI/var/log/kali-maintenance/reports/\fR
+Generated HTML/text/json maintenance reports.
+.TP
+\fI/hooks/pre-maintenance.d/\fR
+Scripts run before the maintenance pipeline.
+.TP
+\fI/hooks/post-maintenance.d/\fR
+Scripts run after the maintenance pipeline.
+.SH SCHEDULE
+The systemd timer \fBkali-maintenance.timer\fR runs the script every three days
+with a randomized 1-hour delay. It is enabled and started automatically when
+the package is installed.
+.SH PHASES
+.IP 1. 3
+Auto-update script via remote checksum validation
+.IP 2. 3
+Kernel parameter tuning (swappiness, cache pressure, dirty ratios)
+.IP 3. 3
+Full system distribution upgrade via apt
+.IP 4. 3
+Clean APT caches and orphan packages
+.IP 5. 3
+Update Python packages via pip
+.IP 6. 3
+Update Go tools via go install
+.IP 7. 3
+Update Rust toolchain via rustup
+.IP 8. 3
+Reinstall Kali metapackages
+.IP 9. 3
+Structured logging with timestamps and levels
+.IP 10. 3
+Privilege verification and root safety
+.IP 11. 3
+systemd service integration
+.IP 12. 3
+systemd timer for 3-day scheduling
+.IP 13. 3
+Timer auto-enable on package install
+.IP 14. 3
+Desktop notifications and wall broadcast
+.IP 15. 3
+Log rotation with compression
+.IP 16. 3
+Multi-path directory compatibility
+.IP 17. 3
+Environment variable security auditing
+.IP 18. 3
+APT-clone rollback snapshots
+.IP 19. 3
+CLI help, documentation, and auto-completion
+.IP 20. 3
+Debian packaging with dpkg-buildpackage
+.IP 21. 3
+Remote SHA256 checksum verification
+.IP 22. 3
+Aggressive cache cleanup (journal, tmp, docker)
+.IP 23. 3
+Memory monitoring and process alerting
+.IP 24. 3
+Journald log parsing for critical errors
+.IP 25. 3
+PID lock file for exclusive execution
+.IP 26. 3
+Third-party GPG key validation
+.IP 27. 3
+Pre- and post-maintenance self-diagnosis
+.IP 28. 3
+Environment variable sanitisation (Shellshock prevention)
+.IP 29. 3
+Automated deployment config generation
+.IP 30. 3
+Package integrity verification
+.SH ENVIRONMENT
+.TP
+\fBNO_COLOR\fR
+Set to any value to disable colourised output.
+.TP
+\fBKALI_MAINTENANCE_CONFIG\fR
+Alternative path to the configuration file.
+.TP
+\fBKALI_MAINTENANCE_DRY_RUN\fR
+If set, forces dry-run mode.
+.SH EXIT STATUS
+.IP 0
+Success
+.IP 1
+General error
+.IP 2
+Permission error (not root)
+.IP 3
+Lock file conflict (already running)
+.IP 4
+Configuration error
+.SH BUGS
+Report issues at https://github.com/yourorg/kali-maintenance/issues
+.SH AUTHOR
+Muhammad Khalid Bin Walid <khalid@example.com>
+.SH SEE ALSO
+.IR systemd.timer (5),
+.IR apt (8),
+.IR apt-clone (8),
+.IR rustup (1),
+.IR notify-send (1)

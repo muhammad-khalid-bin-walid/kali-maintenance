@@ -1,0 +1,168 @@
+KALI-MAINTENANCE(1)           Maintenance Scripts           KALI-MAINTENANCE(1)
+
+NAME
+       kali-maintenance - Automated Kali Linux 30-phase maintenance pipeline
+
+SYNOPSIS
+       kali-maintenance [OPTION]
+
+DESCRIPTION
+       Executes a comprehensive 30-phase maintenance pipeline on Kali Linux.
+       Designed for unattended operation via systemd timer (every 3 days).
+       Features colourised output, dry-run preview, health scoring, per-phase
+       benchmarking, HTML report generation, and a pre/post hook system.
+
+OPTIONS
+       --help, -h
+              Display help and exit.
+
+       --check
+              Run pre-diagnostics only (disk, network, memory, perms)
+              without making any changes.
+
+       --run
+              Execute the full 30-phase maintenance pipeline (default).
+
+       --status
+              Show summary of the last maintenance run.
+
+       --rollback
+              List available APT-clone rollback snapshots.
+
+       --rollback=FILE
+              Restore system state from the specified snapshot file.
+
+       --dry-run
+              Preview all changes without applying them. Logs what would
+              be done; exits before any modifications.
+
+       --report[=FORMAT]
+              Run maintenance and generate a report. FORMAT can be html
+              (default), text, or json. Reports are saved to
+              /var/log/kali-maintenance/reports/.
+
+       --version
+              Print version number and exit.
+
+EXAMPLES
+       kali-maintenance --dry-run
+              Preview the full pipeline without making changes.
+
+       kali-maintenance --check
+              Run pre-diagnostics only.
+
+       kali-maintenance --report=html
+              Run maintenance and generate an HTML report.
+
+       kali-maintenance --rollback
+              List available rollback snapshots.
+
+CONFIGURATION
+       /etc/kali-maintenance/config
+              Tune kernel swappiness, memory thresholds, cleanup flags,
+              notification settings, and remote update URLs.
+
+       KALI_MAINTENANCE_CONFIG
+              Environment variable pointing to an alternative config path.
+
+PHASES
+
+   Preparatory (run first, in order)
+       28  Environment Variable Sanitation — strips LD_PRELOAD, resets IFS,
+           prevents Shellshock injection
+       10  Privilege Verification — exits if not root
+       25  Process Lifecycle — PID lock file prevents concurrent runs
+        9  Structured Logging — timestamped logs to file and journald
+       16  Directory Compatibility — XDG, HOME, and fallback paths
+       17  Environment Security Audit — scans for unexpected env vars
+
+   Pre-Maintenance
+       27a Self-Diagnosis — checks disk, network, memory, load
+       21  Remote Checksum Verification — fetches SHA256SUMS for auto-update
+        1  Auto-Update Script — downloads and applies remote revision
+       18  Rollback Snapshot — apt-clone snapshot before any changes
+
+   Core System
+        2  Kernel Performance Tuning — swappiness, cache pressure, I/O ratios
+        3  System Distribution Upgrade — apt update + full-upgrade
+        8  Kali Metapackages Detection & Reinstall — auto-detects variant
+        4  APT Cleanup — removes orphans, autoclean, purges archives
+       22  Aggressive Cache Cleanup — journald vacuum, /tmp, Docker, thumbnails
+
+   Toolchain Updates (independent, safe to parallelise)
+        5  Python pip Upgrades — updates all outdated packages
+        6  Go Tools — reinstalls all GOPATH binaries with @latest
+        7  Rust Toolchain — rustup update stable + self update
+
+   Validation & Monitoring
+       26  Third-Party Dependency Validation — GPG key check for Docker,
+           NodeSource, Google, Microsoft repos
+       24  Journal Log Parsing — summarises critical errors from last 3 days
+       23  Memory Usage Monitor — alerts if available RAM drops below
+           configured threshold
+
+   Post-Maintenance
+       15  Log Rotation — logrotate or manual rotate+compress
+       29  Deployment Config Generation — writes deploy.conf
+       30  Package Integrity Verification — checks required files + timer
+       27b Post-Maintenance Self-Diagnosis — audits packages, services, APT
+       14  Notification — notify-send + wall broadcast with summary
+
+   Infrastructure (packaging, scheduling, extension)
+       11  systemd Service Unit — hardened oneshot service
+       12  systemd Timer Unit — 3-day interval, randomised 1h delay
+       13  Timer Auto-Enable — enabled on package install, disabled on remove
+       19  CLI & Documentation — argparse, man page, bash/zsh completions
+       20  Debian Packaging — dpkg-buildpackage with lintian verification
+
+HOOK SYSTEM
+       Pre-maintenance hooks:  /opt/kali-maintenance/hooks/pre-maintenance.d/
+       Post-maintenance hooks: /opt/kali-maintenance/hooks/post-maintenance.d/
+
+       Place executable *.sh scripts in these directories. Pre-hooks run
+       before the pipeline; if any exits non-zero, the pipeline is aborted.
+       Post-hooks run after the pipeline (even on failure).
+
+REPORTING
+       Reports are generated in HTML, text, or JSON format and saved to
+       /var/log/kali-maintenance/reports/. Includes health score, per-phase
+       duration, error count, and system information.
+
+       Use: kali-maintenance --report=html
+
+ENVIRONMENT
+       NO_COLOR  Set to any value to disable colourised terminal output.
+       KALI_MAINTENANCE_CONFIG  Alternative path to configuration file.
+
+FILES
+       /opt/kali-maintenance/src/kali-maintenance.sh
+       /etc/kali-maintenance/config
+       /var/log/kali-maintenance/maintenance.log
+       /var/log/kali-maintenance/errors.log
+       /var/log/kali-maintenance/rollback/
+       /var/log/kali-maintenance/reports/
+       /lib/systemd/system/kali-maintenance.service
+       /lib/systemd/system/kali-maintenance.timer
+       /etc/logrotate.d/kali-maintenance
+       /opt/kali-maintenance/docs/help.txt
+       /opt/kali-maintenance/hooks/pre-maintenance.d/
+       /opt/kali-maintenance/hooks/post-maintenance.d/
+
+EXIT STATUS
+       0  Success
+       1  General error
+       2  Permission error (not root)
+       3  Lock file conflict (already running)
+       4  Configuration error
+
+AUTHOR
+       Muhammad Khalid Bin Walid
+
+REPORTING BUGS
+       https://github.com/yourorg/kali-maintenance/issues
+
+SEE ALSO
+       systemd.timer(5), apt(8), apt-clone(8), rustup(1), notify-send(1),
+       journalctl(1), sysctl(8), dpkg(1)
+
+kali-maintenance 1.0.0              2026-07-23           KALI-MAINTENANCE(1)

@@ -1,0 +1,60 @@
+Source: kali-maintenance
+Section: admin
+Priority: optional
+Maintainer: Muhammad Khalid Bin Walid <root@localhost>
+Build-Depends: debhelper (>= 10), shellcheck, bats
+Standards-Version: 4.6.0
+Homepage: https://github.com/yourorg/kali-maintenance
+Vcs-Git: https://github.com/yourorg/kali-maintenance.git
+Vcs-Browser: https://github.com/yourorg/kali-maintenance
+
+Package: kali-maintenance
+Architecture: all
+Depends: bash (>= 4.4),
+         coreutils (>= 8.0),
+         apt (>= 2.0),
+         systemd (>= 240),
+         curl (>= 7.0),
+         apt-clone (>= 0.4),
+         procps,
+         grep,
+         gawk,
+         util-linux,
+         bc
+Recommends: python3-pip,
+            golang-go,
+            rustup,
+            lsof,
+            logrotate,
+            docker-ce (>= 20.0) | docker.io (>= 20.0)
+Suggests: kali-linux-default,
+          kali-linux-headless,
+          kali-linux-large
+Description: Automated Kali Linux maintenance script with 30-phase pipeline
+ Performs complete system upkeep including kernel tuning, distribution
+ upgrade, orphan cleanup, toolchain updates (Python, Go, Rust), memory
+ monitoring, log analysis, rollback snapshots, and desktop notifications.
+ .
+ Features:
+   * 30 comprehensive maintenance phases
+   * Kernel parameter optimisation (swappiness, I/O, NUMA)
+   * APT distribution upgrade with lock handling
+   * Python pip, Go, and Rust rustup toolchain updates
+   * Kali metapackage auto-detection and reinstallation
+   * Aggressive cache cleanup (journald, tmp, Docker)
+   * Rolling APT-clone snapshots for safe rollback
+   * Desktop notifications via notify-send and wall
+   * Pre/post maintenance hook system
+   * HTML/text/JSON report generation
+   * Remote checksum-verified auto-update
+   * Configurable dry-run mode for preview
+   * Colourised terminal output (NO_COLOR compatible)
+   * Health scoring with per-phase benchmarking
+   * Config validation at startup
+   * systemd service with full security hardening
+   * Timer-based scheduling every 3 days
+   * GPG validation of third-party repositories
+ .
+ The timer is enabled automatically on install and runs the pipeline
+ every 3 days with a randomised delay. Suitable for both desktop and
+ headless Kali Linux installations.

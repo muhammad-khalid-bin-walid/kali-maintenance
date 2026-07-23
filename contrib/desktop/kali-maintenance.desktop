@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kali Maintenance
+Comment=Run the 30-phase maintenance pipeline
+Exec=gksudo /opt/kali-maintenance/src/kali-maintenance.sh --run
+Icon=utilities-terminal
+Terminal=true
+Categories=System;Administration;
+Keywords=kali;maintenance;update;cleanup;
+StartupNotify=true
+NoDisplay=false

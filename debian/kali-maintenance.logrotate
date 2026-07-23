@@ -1,0 +1,10 @@
+/var/log/kali-maintenance/*.log {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    maxsize 50M
+}

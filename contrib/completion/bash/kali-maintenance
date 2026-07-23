@@ -1,0 +1,33 @@
+# Bash completion for kali-maintenance
+# Source this file:  source /opt/kali-maintenance/contrib/completion/bash/kali-maintenance
+# Or install:        cp this file to /etc/bash_completion.d/
+
+_kali_maintenance_completions() {
+    local cur prev words cword
+    _init_completion || return
+
+    local commands="--help --check --run --status --rollback --dry-run --report"
+
+    case "$prev" in
+        --rollback)
+            # Complete with snapshot filenames
+            local snapdir="/var/log/kali-maintenance/rollback"
+            if [[ -d "$snapdir" ]]; then
+                local snaps
+                snaps=$(ls "$snapdir"/*.apt-clone.tar.gz 2>/dev/null | xargs -n1 basename 2>/dev/null)
+                COMPREPLY=($(compgen -W "$snaps" -- "$cur"))
+            fi
+            return
+            ;;
+        --report)
+            COMPREPLY=($(compgen -W "html text json" -- "$cur"))
+            return
+            ;;
+        *)
+            COMPREPLY=($(compgen -W "$commands" -- "$cur"))
+            return
+            ;;
+    esac
+}
+
+complete -F _kali_maintenance_completions kali-maintenance

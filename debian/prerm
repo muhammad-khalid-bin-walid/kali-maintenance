@@ -1,0 +1,19 @@
+#!/bin/bash
+set -e
+
+case "$1" in
+    remove|upgrade|deconfigure)
+        # Disable and stop the timer on removal (Phase 13 cleanup)
+        systemctl stop kali-maintenance.timer 2>/dev/null || true
+        systemctl disable kali-maintenance.timer 2>/dev/null || true
+        systemctl daemon-reload
+        ;;
+    failed-upgrade)
+        ;;
+    *)
+        echo "prerm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

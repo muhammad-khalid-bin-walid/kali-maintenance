@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Release Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debhelper lintian
+      - name: Build .deb
+        run: make build
+      - name: Build source tarball
+        run: make dist
+      - name: Generate SBOM
+        run: make sbom
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Kali Maintenance ${{ github.ref_name }}
+          body_path: CHANGELOG.md
+          files: |
+            *.deb
+            *.tar.gz
+            *.sbom
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

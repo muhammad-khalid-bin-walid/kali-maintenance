@@ -1,0 +1,37 @@
+[Unit]
+Description=Kali Linux Maintenance Pipeline — 30-Phase Automated System Upkeep
+Documentation=man:kali-maintenance(1) file:/opt/kali-maintenance/docs/help.txt
+Wants=network-online.target network.target
+After=network-online.target network.target
+Before=shutdown.target reboot.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/kali-maintenance/src/kali-maintenance.sh --run
+ExecStartPost=/usr/bin/journalctl --flush
+EnvironmentFile=-/etc/kali-maintenance/config
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=2h
+TimeoutStopSec=30s
+Restart=no
+RemainAfterExit=yes
+
+# Security hardening
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=~CAP_SYS_PTRACE CAP_NET_ADMIN CAP_SYS_ADMIN
+PrivateDevices=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+MemoryDenyWriteExecute=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

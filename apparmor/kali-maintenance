@@ -1,0 +1,65 @@
+# AppArmor profile for kali-maintenance
+# Install: sudo cp apparmor/kali-maintenance /etc/apparmor.d/opt.kali-maintenance.src.kali-maintenance.sh
+# Reload:  sudo apparmor_parser -r /etc/apparmor.d/opt.kali-maintenance.src.kali-maintenance.sh
+
+#include <tunables/global>
+
+/opt/kali-maintenance/src/kali-maintenance.sh {
+  #include <abstractions/base>
+  #include <abstractions/apt>
+  #include <abstractions/consoles>
+
+  # Script execution
+  /opt/kali-maintenance/** r,
+  /etc/kali-maintenance/config r,
+
+  # System directories
+  /var/log/kali-maintenance/** rw,
+  /var/run/kali-maintenance.pid rw,
+  /var/cache/apt/** rw,
+  /var/lib/dpkg/** rw,
+  /var/lib/apt/** rw,
+  /tmp/ rw,
+  /tmp/** rw,
+
+  # System binaries
+  /usr/bin/apt ix,
+  /usr/bin/apt-get ix,
+  /usr/bin/apt-clone ix,
+  /usr/bin/curl ix,
+  /usr/bin/sysctl ix,
+  /usr/bin/journalctl ix,
+  /usr/bin/systemctl ix,
+  /usr/sbin/sysctl ix,
+  /usr/bin/pip3 ix,
+  /usr/bin/go ix,
+  /usr/bin/rustup ix,
+  /usr/bin/docker ix,
+  /usr/bin/logrotate ix,
+  /usr/bin/notify-send ix,
+  /usr/bin/wall ix,
+  /usr/bin/find ix,
+  /usr/bin/du ix,
+  /usr/bin/df ix,
+  /usr/bin/ps ix,
+  /usr/bin/kill ix,
+  /usr/bin/sha256sum ix,
+  /usr/bin/gzip ix,
+
+  # Proc filesystem
+  /proc/meminfo r,
+  /proc/loadavg r,
+  /proc/*/status r,
+  /proc/*/cmdline r,
+
+  # Sysctl interface
+  /proc/sys/vm/swappiness rw,
+  /proc/sys/vm/vfs_cache_pressure rw,
+  /proc/sys/vm/dirty_ratio rw,
+  /proc/sys/vm/dirty_background_ratio rw,
+  /proc/sys/kernel/numa_balancing rw,
+
+  # Network access (for remote updates)
+  network inet dgram,
+  network inet stream,
+}

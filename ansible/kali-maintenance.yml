@@ -1,0 +1,53 @@
+---
+# Ansible playbook: Deploy kali-maintenance to remote Kali hosts
+# Usage: ansible-playbook -i inventory ansible/kali-maintenance.yml
+- name: Deploy Kali Maintenance Pipeline
+  hosts: kali
+  become: yes
+  vars:
+    km_version: "1.0.0"
+    km_deb_url: "https://github.com/yourorg/kali-maintenance/releases/download/v{{ km_version }}/kali-maintenance_{{ km_version }}_all.deb"
+    km_config_overrides: {}
+
+  tasks:
+    - name: Install dependencies
+      apt:
+        name:
+          - apt
+          - systemd
+          - curl
+          - apt-clone
+          - procps
+        state: present
+        update_cache: yes
+
+    - name: Download .deb package
+      get_url:
+        url: "{{ km_deb_url }}"
+        dest: "/tmp/kali-maintenance_{{ km_version }}_all.deb"
+        checksum: "sha256:https://github.com/yourorg/kali-maintenance/releases/download/v{{ km_version }}/SHA256SUMS"
+      when: km_deb_url is defined
+
+    - name: Install package
+      apt:
+        deb: "/tmp/kali-maintenance_{{ km_version }}_all.deb"
+
+    - name: Apply config overrides
+      lineinfile:
+        path: /etc/kali-maintenance/config
+        regexp: "^{{ item.key }}="
+        line: "{{ item.key }}={{ item.value }}"
+      loop: "{{ km_config_overrides | dict2items }}"
+
+    - name: Verify installation
+      command: /opt/kali-maintenance/src/kali-maintenance.sh --check
+      register: check_result
+      changed_when: false
+      failed_when: check_result.rc != 0
+
+    - name: Enable and start timer
+      systemd:
+        name: kali-maintenance.timer
+        state: started
+        enabled: yes
+        daemon_reload: yes
