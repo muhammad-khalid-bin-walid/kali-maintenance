@@ -4,7 +4,7 @@
 
 | Version | Supported          |
 |---------|--------------------|
-| 1.0.x   | ✅ Fully supported |
+| 1.0.1   | ✅ Fully supported |
 
 ## Reporting a Vulnerability
 
@@ -12,7 +12,7 @@ We take security seriously. If you discover a security vulnerability in
 kali-maintenance, please follow these steps:
 
 1. **Do NOT** open a public GitHub issue
-2. Email the maintainers at **security@example.com**
+2. Email the maintainers at **pentester.walid@gmail.com**
 3. Include a detailed description of the vulnerability
 4. Include steps to reproduce, affected versions, and potential impact
 5. If possible, include a proof of concept or suggested fix
